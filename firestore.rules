@@ -1,0 +1,75 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: questions
+// Fields:
+//   - category: string (required)
+//   - question: string (required)
+//   - options: list (required, size 4)
+//   - correctAnswer: string (required)
+//   - explanation: string (optional)
+//
+// Collection: leaderboard
+// Fields:
+//   - username: string (required)
+//   - score: number (required)
+//   - category: string (required)
+//   - timestamp: timestamp (required)
+//
+// Collection: users
+// Fields:
+//   - username: string (required)
+//   - isAdmin: boolean (required)
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true ||
+         request.auth.token.email == "atharvgolhar18@gmail.com");
+    }
+
+    function isValidQuestion(data) {
+      return data.category is string &&
+             data.question is string && data.question.size() < 1000 &&
+             data.options is list && data.options.size() == 4 &&
+             data.correctAnswer is string;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.username is string && data.username.size() < 50 &&
+             data.score is number && data.score >= 0 &&
+             data.category is string &&
+             data.timestamp is timestamp;
+    }
+
+    // Questions: Read by anyone authenticated, write by admin
+    match /questions/{questionId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() && isValidQuestion(request.resource.data);
+    }
+
+    // Leaderboard: Read by anyone authenticated, create by anyone authenticated
+    match /leaderboard/{entryId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidLeaderboardEntry(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+
+    // Users: Read/Write by self or admin
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+    }
+  }
+}

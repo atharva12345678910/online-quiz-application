@@ -1,0 +1,5 @@
+{
+  "name": "QuizMaster Pro",
+  "description": "A modern, interactive quiz application with real-time leaderboards, category-based challenges, and an admin panel for content management.",
+  "requestFramePermissions": []
+}

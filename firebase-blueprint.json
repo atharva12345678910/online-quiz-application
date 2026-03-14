@@ -1,0 +1,44 @@
+{
+  "entities": {
+    "Question": {
+      "title": "Question",
+      "description": "A quiz question with options and correct answer",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "description": "Category of the quiz (Science, History, etc.)" },
+        "question": { "type": "string", "description": "The question text" },
+        "options": { "type": "array", "items": { "type": "string" }, "description": "Four multiple choice options" },
+        "correctAnswer": { "type": "string", "description": "The correct option text" },
+        "explanation": { "type": "string", "description": "Explanation shown after the question" }
+      },
+      "required": ["category", "question", "options", "correctAnswer"]
+    },
+    "LeaderboardEntry": {
+      "title": "Leaderboard Entry",
+      "description": "A record of a user's quiz score",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string" },
+        "score": { "type": "integer" },
+        "category": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["username", "score", "category", "timestamp"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string" },
+        "isAdmin": { "type": "boolean" }
+      },
+      "required": ["username"]
+    }
+  },
+  "firestore": {
+    "questions": { "schema": "Question", "description": "Collection of quiz questions" },
+    "leaderboard": { "schema": "LeaderboardEntry", "description": "Global leaderboard entries" },
+    "users": { "schema": "User", "description": "User profiles and roles" }
+  }
+}
